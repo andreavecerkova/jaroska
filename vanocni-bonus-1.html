@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+(function(){var t=null;try{t=localStorage.getItem("theme")}catch(e){}
+if(t!=="light"&&t!=="dark")t="light";
+document.documentElement.setAttribute("data-theme",t)})();
+</script>
+<title>Vánoční bonus I – Šifrovačka</title>
+<style>
+@font-face{font-family:"LM Roman";font-weight:400;font-style:normal;font-display:swap;src:url("fonts/lmroman-regular.otf") format("opentype")}
+@font-face{font-family:"LM Roman";font-weight:700;font-style:normal;font-display:swap;src:url("fonts/lmroman-bold.otf") format("opentype")}
+/* Barva: zelená. Červená: --bg:#FBEFEF; --line:#EBCFCF; --acc:#B01828; --g1:200,40,50 / --g2:255,130,130 / --g3:176,24,40. Žlutá: --bg:#FFF9E3; --line:#EFE2B0; --acc:#8A6400; 245,190,30 / 255,225,120 / 200,150,0 */
+:root{
+  --bg:#EEF7EF;--card:#fff;--ink:#0F2A1A;--muted:#4F6B58;--line:#CBE3D2;--acc:#1E6B3A;
+  --glass:rgba(255,255,255,.62);--glass-line:rgba(255,255,255,.9);--shadow:0 10px 40px rgba(30,107,58,.16);
+  --g1:rgba(46,160,90,.32);--g2:rgba(130,215,150,.38);--g3:rgba(30,107,58,.18);
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#07140C;--card:#25322A;--ink:#EEF6F0;--muted:#A9BFB0;--line:#3A4A3F;--acc:#7FD79B;
+  --glass:#25322A;--glass-line:#3D5043;--shadow:0 10px 40px rgba(0,0,0,.5);
+  --g1:rgba(46,160,90,.28);--g2:rgba(40,160,100,.22);--g3:rgba(30,107,58,.2)}}
+:root[data-theme="dark"]{color-scheme:dark;
+  --bg:#07140C;--card:#25322A;--ink:#EEF6F0;--muted:#A9BFB0;--line:#3A4A3F;--acc:#7FD79B;
+  --glass:#25322A;--glass-line:#3D5043;--shadow:0 10px 40px rgba(0,0,0,.5);
+  --g1:rgba(46,160,90,.28);--g2:rgba(40,160,100,.22);--g3:rgba(30,107,58,.2)}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.6 "LM Roman","Latin Modern Roman","CMU Serif",Georgia,serif;display:flex;flex-direction:column;min-height:100vh;min-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60vmax 45vmax at 8% 0%,var(--g1),transparent 60%),radial-gradient(55vmax 40vmax at 100% 18%,var(--g2),transparent 60%),radial-gradient(50vmax 40vmax at 40% 105%,var(--g3),transparent 60%)}
+main{flex:1;width:100%;max-width:980px;margin:0 auto;padding:20px 16px 40px;display:flex;flex-direction:column}
+.frame{background:var(--glass);border:1px solid var(--glass-line);border-radius:22px;padding:20px 24px 22px;margin:0 0 28px;box-shadow:var(--shadow);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%)}
+.top{display:flex;gap:12px;align-items:center;justify-content:space-between;margin:0 0 6px}
+h1{font-size:38px;line-height:1.25;font-weight:700;margin:0}
+.back{display:inline-block;color:var(--acc);text-decoration:none;font-size:16px}
+.back:hover{text-decoration:underline}
+.sub{color:var(--muted);margin:0;max-width:60ch}
+button{font:inherit;font-size:14px;line-height:1.4;border:1px solid var(--glass-line);background:var(--glass);color:var(--ink);border-radius:999px;padding:4px 11px;cursor:pointer;white-space:nowrap;flex:none}
+button:hover{border-color:var(--acc)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+section{margin:0 0 28px}
+h2{font-size:24px;font-weight:700;margin:0 0 8px}
+.card{display:block;background:var(--glass);border:1px solid var(--glass-line);border-radius:18px;padding:16px 20px;color:inherit;box-shadow:0 4px 18px rgba(30,107,58,.10);margin:0 0 18px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.card p{margin:0 0 10px}.card p:last-child{margin-bottom:0}
+.cena{float:right;color:var(--acc);font-size:16px;font-weight:700}
+.hint{color:var(--muted);font-size:16px}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:19px;letter-spacing:.06em;word-break:break-word}
+.center{text-align:center}.big{font-size:22px}
+ol.vety{padding-left:0;list-style:none;margin:10px 0;counter-reset:v}
+ol.vety li{margin:6px 0;counter-increment:v}
+ol.vety li::before{content:"1." counter(v) "  ";font-weight:700}
+ol.vety[style] li::before{content:counter(u) ".  "}
+.grids{display:flex;flex-wrap:wrap;gap:20px;justify-content:center;margin:10px 0}
+figure{margin:0 10px;text-align:center}
+figcaption{font-weight:700;margin-bottom:4px}
+table.grid{border-collapse:collapse;margin:8px auto}
+table.grid td{border:1px solid var(--ink);padding:5px 10px;text-align:center;min-width:38px}
+table.sq td{width:40px;height:40px;padding:0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:19px}
+table.tab{border-collapse:collapse;margin:8px auto}
+table.tab td,table.tab th{border:1px solid var(--line);padding:3px 12px;text-align:center}
+.svicky{display:block;width:100%;max-width:700px;margin:10px auto;color:var(--ink)}
+.mapa{width:100%;height:340px;border:0;border-radius:12px;margin-top:6px}
+.win{max-width:520px;margin:12px auto;background:#ECECEC;color:#000;border:2px solid #555;font:15px/1.4 Arial,Helvetica,sans-serif;box-shadow:4px 4px 0 rgba(0,0,0,.25)}
+.win .bar{background:#1F3F8F;color:#fff;font-weight:700;padding:5px 8px;display:flex;justify-content:space-between;align-items:center}
+.win .x{background:#B01828;padding:0 8px}
+.win .body{display:flex;gap:14px;padding:16px;align-items:flex-start}
+.win .warn{flex:none;width:44px;height:40px;background:#FFE500;border:2px solid #000;clip-path:polygon(50% 0,100% 100%,0 100%);display:flex;align-items:flex-end;justify-content:center;font-weight:700;font-size:20px}
+.win p{margin:0 0 6px}
+.win .kod{margin:0 16px 12px;padding:5px 8px;border:2px inset #888;background:#fff;font:15px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.1em;text-align:center}
+.win .ok{margin:0 16px 14px auto;width:70px;text-align:center;border:2px solid #000;background:#D8D8D8;font-weight:700;padding:3px 0}
+footer{color:var(--muted);font-size:15px;margin-top:auto;padding-top:40px}
+footer a{color:inherit}footer a:hover{color:var(--acc)}
+:root[data-theme="dark"] .card{box-shadow:0 4px 18px rgba(0,0,0,.35)}
+:root[data-theme="dark"] .frame,:root[data-theme="dark"] .card{-webkit-backdrop-filter:none;backdrop-filter:none}
+@media (max-width:520px){.frame{padding:16px 16px 18px;border-radius:18px}h1{font-size:30px}}
+</style>
+</head>
+<body>
+<main>
+
+<header class="frame">
+  <div class="top">
+    <a class="back" href="tercie.html">← Zpět na Tercii</a>
+    <button id="theme" type="button" aria-label="Toggle light/dark mode"></button>
+  </div>
+  <h1>Vánoční bonus I</h1>
+  <p class="sub">Šifrovačka: Kam zmizely Ježíškovy sáně?</p>
+</header>
+
+<section>
+  <div class="card">
+    <h2>Co se stalo</h2>
+    <p>Ježíšek letos vyrazil do Brna trochu dřív, aby si před Štědrým večerem užil vánoční atmosféru. Na trzích si dal svařák (samozřejmě nealkoholický, vždyť má ještě spoustu práce!), na Svoboďáku obdivoval stánky, na Moraváku vyzkoušel kluziště a nakonec se nechal zlákat i na kolotoč.</p>
+    <p>Jenže zatímco si užíval zaslouženou chvilku volna, jeho sáně zůstaly stát na místě vyhrazeném pro vozíčkáře. A to se samozřejmě nemělo stát!</p>
+    <p>Když se Ježíšek vrátil, čekalo ho nemilé překvapení. Sáně nikde. Dárky nikde. Zůstala jen cedulka, že vozidlo bylo odtaženo městskou policií.</p>
+    <p>Ježíšek se tedy vydal na magistrát, aby všechno vysvětlil a dostal své sáně zpátky. Jenže ouha! Úředníci zřejmě nemají pro vánoční zázraky příliš pochopení. Místo normálního vysvětlení mu dali jen několik zašifrovaných cedulek, podivných SMS a záhadných vzkazů rozmístěných po městě.</p>
+    <p><b>A teď potřebuje vaši pomoc! Dokážete rozluštit všechny zprávy, přijít na to, kam se vydat, a zachránit Ježíškovu vánoční výpravu dřív, než na magistrátu zavřou?</b></p>
+  </div>
+
+  <div class="card">
+    <h2>Mapa Ježíškovy cesty</h2>
+    <p>Tady se to všechno odehrálo: trhy, Svoboďák, Moravák i magistrát jsou v centru Brna.</p>
+    <iframe class="mapa" title="Mapa centra Brna" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=16.595,49.189,16.625,49.200&amp;layer=mapnik&amp;marker=49.1952,16.6082"></iframe>
+  </div>
+
+  <div class="card">
+    <h2>Pravidla</h2>
+    <p>Nemusíte stihnout všechno, rozhodněte se, co se vyplatí. Odpovědi zadáváte do formuláře. Správné řešení je text <b>bez diakritiky, velkými písmeny</b> (mezi slovy mezera).</p>
+    <p>Úloha 1 je za max. <b>40 bodů</b>, úloha 3 za <b>10 bodů</b>, úlohy 2 a 4 až 8 za <b>20 bodů</b> a úlohy 9 a 10 za <b>30 bodů</b>. Dohromady lze získat <b>230 bodů</b>. Nápověda stojí polovinu bodů úlohy, o nápovědu žádá kapitán.</p>
+    <p><b>Zákaz AI:</b> žádné chatboty ani jiná umělá inteligence. Při použití celý tým dostane −100 bodů. <b>Povolené nástroje:</b> cokoliv, co není AI (papír, tužka, kalkulačka, počítač).</p>
+    <p>Záznamový list se všemi vyřešenými úlohami se odevzdává. Dohlídne na to kapitán.</p>
+  </div>
+
+  <div class="card">
+    <h2>Role v týmu</h2>
+    <p><b>Kapitán / hlavní architekt:</b> rozděluje úlohy, rozhoduje o nápovědách a hlídá čas. Prvních 10 minut nesahá na klávesnici ani na tužku. Kromě luštění dohlíží na ostatní.</p>
+    <p><b>Luštitelé (2–3):</b> luští ručně nebo na PC a hledají vzory. Jeden z nich vede záznamový list (případně i kapitán).</p>
+    <p><b>Tip:</b> úlohy na sebe někdy navazují. Co vyluštíte v jedné, se může hodit v jiné.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Úlohy</h2>
+
+  <div class="card">
+    <h2><span class="cena">max. 40 bodů</span>Úloha 1 · Přeházená písmenka</h2>
+    <p>Devět vět z policejního zápisníku, který zůstal na lavičce na Svoboďáku. Písmena v nich se nezměnila, jen jsou v jiném pořadí. Zkuste číst pozpátku, po dvojicích, po sloupcích, po spirále… Všechna písmena, která tam vidíte, ve větě opravdu jsou: žádné nechybí a žádné nepřibylo, jen jsou na jiném místě. U vět, kde jsou písmena slepená do skupinek po pěti nebo po čtyřech, nejsou mezi slovy mezery, doplňte si je sami. Za každou správně rozluštěnou větu jsou <b>4 body</b>, za všech devět dohromady dalšími <b>+4 body</b> navíc.</p>
+    <ol class="vety"><li value="1"><span class="mono">ERAKC IZOVO RPETS IMANY LATSE NAS</span></li><li value="2"><span class="mono">EJIZE SZKPA RAOKA VNLVA ZOCIU K</span></li><li value="3"><span class="mono">KESIZEJ ILSURB AN UKAVAROM</span></li><li value="4"><span class="mono">JZSKE OOINK LTCEI ESPVZ LAOOO I</span></li><li value="5"><span class="mono">SOHO AADL LJNT IITE APCI</span></li><li value="6"><span class="mono">TAGISTRAM EJ YTEVRENO OD EATP</span></li></ol>
+    <p>Věty 1.7 až 1.9 jsou ukryté v mřížkách 5×5 (zapsaných po řádcích).</p>
+    <div class="grids">
+      <figure><figcaption>1.7</figcaption><table class="grid sq" data-g="JEIAAEKJRTZPEARIOSKHSPVNU" data-w="5"></table></figure>
+      <figure><figcaption>1.8</figcaption><table class="grid sq" data-g="JEZISSUMKEIZAPLPTITAOKUTU" data-w="5"></table></figure>
+      <figure><figcaption>1.9</figcaption><table class="grid sq" data-g="JEZISLINOEAETUKSVEDSEZEVE" data-w="5"></table></figure>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="cena">20 bodů</span>Úloha 2 · Ježíšek v šalině</h2>
+    <p>Po třetím svařáku už Ježíšek nevěděl, kudy jel. Pamatuje si jen jedno: <b>všechny šaliny, kterými jel, měly číslo 1</b>. Naštěstí si cestou zapisoval písmena. Zastávky počítejte od té, na které nastoupil nebo vystoupil (ta se nepočítá, první zastávka je až ta další). Jízdní řád linky 1 najdete na <b>dpmb.cz</b>.</p>
+    <ol class="vety" style="counter-reset:u">
+      <li style="counter-increment:u">Nastoupil na konečné <b>Řečkovice</b> do šaliny 1 směr Ečerova. Zapsal si <b>1. písmeno 5. zastávky</b>.</li>
+      <li style="counter-increment:u">Dojel až na <b>Hlavní nádraží</b>, vystoupil, chvíli bloudil mezi nástupišti a nakonec přesedl do další šaliny. Zapsal si <b>3. písmeno 1. zastávky</b> za Hlavním nádražím.</li>
+      <li style="counter-increment:u">Jel dál a po <b>6 zastávkách</b> si zapsal <b>1. písmeno</b>.</li>
+      <li style="counter-increment:u">Vystoupil, přesedl a po <b>3 zastávkách</b> si zapsal <b>3. písmeno</b>.</li>
+      <li style="counter-increment:u">Zase přesedl a po <b>2 zastávkách</b> si zapsal <b>4. písmeno</b>.</li>
+      <li style="counter-increment:u">Naposledy přesedl a po <b>3 zastávkách</b> si zapsal <b>1. písmeno</b>. Pak usnul.</li>
+    </ol>
+    <p class="hint">Všechny jízdy jsou ve stejném směru, tedy z Řečkovic směrem na Ečerovu. Diakritiku ignorujte.</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="cena">10 bodů</span>Úloha 3 · Cedulka z Juliánova</h2>
+    <p>Na zastávce šaliny visel papír s tajným vzkazem od odtahové služby. Každé písmeno je v abecedě posunuté dopředu o číslo té tramvajové linky, jejíž konečná zastávka je <b>Juliánov</b>.</p>
+    <p class="center big mono">VRBCX SN YAX EXIRLTJAN</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="cena">20 bodů</span>Úloha 4 · Svíčky na trzích</h2>
+    <p>Na jednom stánku na vánočních trzích stojí řady svíček. Každá pětice svíček je jedno písmeno. <b>Hořící svíčka je 1, zhasnutá je 0.</b> Svíčky v pětici mají zleva hodnoty 16, 8, 4, 2, 1 a čísla se sčítají (hořící svíčky dají dohromady číslo písmene). Například: hoří jen první a poslední svíčka, tedy 16 + 1 = 17, což je písmeno Q (A = 1, B = 2, …, Z = 26). Každý řádek je jedno slovo.</p>
+    <div id="svicky"></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="cena">20 bodů</span>Úloha 5 · Vrátný z Jarošky</h2>
+    <p>Vrátný na Jarošce nepustí nikoho dovnitř bez kódu. Každé políčko je příklad, jehož výsledek je číslo písmene (A = 1, B = 2, …, Z = 26). Řádek je jedno slovo.</p>
+    <table class="grid"><tr><td>2²</td><td>5 · 4 + 2</td><td>15 : 3</td><td>3 · (2 + 4)</td><td>√25</td></tr></table><table class="grid"><tr><td>1 + 2 + 3 + 4</td><td>4² + 3</td><td>3 · 5</td><td>7 · 3</td></tr></table><table class="grid"><tr><td>5² + 1</td><td>9 mod 4</td><td>6. prvočíslo</td><td>17 mod 7</td><td>2³ − 3</td><td>2 · 7</td><td>3! − 1</td></tr></table>
+    <p class="hint">Zápis: a : b je dělení, a mod b je zbytek po dělení a číslem b, n! = 1 · 2 · … · n, √25 je číslo, které umocněné na druhou dá 25, prvočísla jsou 2, 3, 5, 7, 11, …</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="cena">20 bodů</span>Úloha 6 · Ježíškův počítač</h2>
+    <p>Ježíšek si na magistrátu sedl ke starému počítači a na obrazovce mu vyskočilo tohle okno. Pod ním je přilepený lístek od úředníka: <i>„Kód pro uvolnění sání je psaný ve zrcadlové abecedě: A je Z, B je Y, C je X…“</i> Rozluštěte kód.</p>
+    <div class="win">
+      <div class="bar"><span>Magistrát města Brna</span><span class="x">×</span></div>
+      <div class="body">
+        <div class="warn">!</div>
+        <div>
+          <p>Brněnský magistrát oznamuje: vaše sáně byly odtaženy!</p>
+          <p>Rychle zaplaťte pokutu, nebo sáně skončí v aukci.</p>
+          <p>Nezaplatíte-li do pátku, zmizí vám i svařák.</p>
+          <p>Odtahová služba vám přeje krásné Vánoce.</p>
+        </div>
+      </div>
+      <div class="kod">KLPFGZ GRHRX PLIFM</div>
+      <div class="ok">OK</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="cena">20 bodů</span>Úloha 7 · SMS z odtahovky</h2>
+    <p>Ježíškovi v kapse zazvonil starý tlačítkový mobil a z odtahové služby mu přišla zpráva. Na klávesnici je pod každým číslem několik písmen. Písmeno napíšete tak, že číslo stisknete tolikrát, kolikáté písmeno to je. Například 5 je J, 55 je K, 7777 je S a 0 je mezera.</p>
+    <table class="tab">
+      <tr><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>0</td></tr>
+      <tr><td>ABC</td><td>DEF</td><td>GHI</td><td>JKL</td><td>MNO</td><td>PQRS</td><td>TUV</td><td>WXYZ</td><td>mezera</td></tr>
+    </table>
+    <p class="center big mono">7777 2 66 33 &nbsp;<b>0</b>&nbsp; 5 7777 666 88 &nbsp;<b>0</b>&nbsp; 888 &nbsp;<b>0</b>&nbsp; 4 2 777 2 9999 444</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="cena">20 bodů</span>Úloha 8 · Plot kolem kolotoče</h2>
+    <p>Na plotě kolem kolotoče na Moravském náměstí visela zpráva. Byla napsána cik-cak do tří řádků (jako latě v plotě) a pak přepsána řádek po řádku. <b>Příklad:</b> slovo VANOCE se napíše</p>
+    <table class="grid sq">
+      <tr><td>V</td><td>·</td><td>·</td><td>·</td><td>C</td><td>·</td></tr>
+      <tr><td>·</td><td>A</td><td>·</td><td>O</td><td>·</td><td>E</td></tr>
+      <tr><td>·</td><td>·</td><td>N</td><td>·</td><td>·</td><td>·</td></tr>
+    </table>
+    <p>a zašifruje se jako <span class="mono">VC AOE N</span> (první řádek, druhý řádek, třetí řádek). Mezery ve zprávě byly vynechány, skupinky po pěti písmenech jsou jen pro přehlednost.</p>
+    <p class="center big mono">NPUVC EAAKJ AOIKZ RNZU</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="cena">30 bodů</span>Úloha 9 · Zamčená zpráva z magistrátu</h2>
+    <p>Poslední zpráva je zamčená tajným slovem, kterému říkáme klíč. <b>Klíč je ukrytý někde v úloze 6.</b> První písmeno zprávy se posune podle prvního písmene klíče (A = 0, B = 1, C = 2, …), druhé podle druhého písmene klíče a tak dál. Když klíč dojde, začne se znovu od začátku. Mezery se přeskakují (klíč se na nich neposouvá). Zprávu rozluštíte tak, že každé písmeno posunete zpátky.</p>
+    <p><b>Příklad:</b> klíč BC, zpráva AHOJ se posune o 1, 2, 1, 2 a vznikne BJPL.</p>
+    <p class="center big mono">EREYZ AFCV M FOOZPV OR BRURUCWTR</p>
+  </div>
+  <div class="card">
+    <h2><span class="cena">30 bodů</span>Úloha 10 · Šalina 9 na zastávkách</h2>
+    <p>Šalinu 9 řídí starý program a Ježíšek musí zjistit, kam ho zavede. Šalina začíná na hvězdičce a postupně provádí příkazy. <b>Po každém příkazu zastaví a vy si zapíšete písmeno zastávky, na které stojí.</b> Písmena, kterými jen projede, se nepočítají. Číslo u šipky říká, o kolik zastávek se šalina posune. Šipky ↗ ↘ ↙ ↖ jsou diagonály. <b>Když šalina vyjede z mapy, objeví se na opačné straně.</b> Číslo <b>N</b> je počet písmen klíče z úlohy 9.</p>
+    <table class="grid sq" data-g="ESLZNABOMRICELPUSYTAZNBE★RIOLEDKSMCKTUVNEDRYBZIHS" data-w="7"></table>
+    <p class="center big">Program: →&nbsp;3, ↓&nbsp;2, →&nbsp;2, ↖&nbsp;3, ↓&nbsp;N, ↘&nbsp;2, ↗&nbsp;3, ←&nbsp;3, ↙&nbsp;2</p>
+  </div>
+
+</section>
+
+<section>
+  <div class="card">
+    <h2>Přehled písmen a Morseovy abecedy</h2>
+    <table class="tab" id="morse"></table>
+  </div>
+</section>
+
+<footer><a href="https://www.jaroska.cz">Gymnázium Brno, třída Kapitána Jaroše</a> · Andrea Večerková · <span id="upd"></span></footer>
+</main>
+
+<script>
+(function(){
+var btn=document.getElementById("theme"),root=document.documentElement;
+function cur(){return root.getAttribute("data-theme")==="dark"?"dark":"light"}
+function paint(){btn.textContent=cur()==="dark"?"☀️ Light mode":"🌙 Dark mode"}
+btn.onclick=function(){var t=cur()==="dark"?"light":"dark";root.setAttribute("data-theme",t);try{localStorage.setItem("theme",t)}catch(e){}paint()};
+paint();
+document.getElementById("upd").textContent=new Date().getFullYear();
+
+/* mřížky písmen */
+document.querySelectorAll("table[data-g]").forEach(function(t){
+  var g=t.getAttribute("data-g").split(""),w=+t.getAttribute("data-w"),h="";
+  g.forEach(function(c,i){h+=(i%w?"":"<tr>")+"<td>"+c+"</td>"+(i%w==w-1?"</tr>":"")});
+  t.innerHTML=h;
+});
+
+/* úloha 4: svíčky (viewBox 764 – poslední svíčka se vejde celá) */
+var rows=["110100000110000011000000110100","100000111101011101011010010101"];
+var s="";
+rows.forEach(function(r){
+  var o='<svg class="svicky" viewBox="0 0 764 70" role="img" aria-label="Řádek svíček">';
+  r.split("").forEach(function(b,i){
+    var x=7+Math.floor(i/5)*130+(i%5)*25;
+    o+='<line x1="'+x+'" y1="25" x2="'+x+'" y2="30" stroke="currentColor" stroke-width="2"/><rect x="'+(x-7)+'" y="30" width="14" height="38" rx="2" fill="#b01828" stroke="currentColor" stroke-width="1"/>';
+    if(b==="1")o+='<ellipse cx="'+x+'" cy="16" rx="5" ry="9" fill="#f5a000"/>';
+  });
+  s+=o+'</svg>';
+});
+document.getElementById("svicky").innerHTML=s;
+
+/* tabulka písmen a Morseovy abecedy */
+var mo="·– –··· –·–· –·· · ··–· ––· ···· ·· ·––– –·– ·–·· –– –· ––– ·––· ––·– ·–· ··· – ··– ···– ·–– –··– –·–– ––··".split(" ");
+var A="ABCDEFGHIJKLMNOPQRSTUVWXYZ",t="<tr><th>Písmeno</th><th>Číslo</th><th>Morse</th><th>Písmeno</th><th>Číslo</th><th>Morse</th></tr>";
+for(var i=0;i<26;i+=2)t+="<tr><td>"+A[i]+"</td><td>"+(i+1)+"</td><td>"+mo[i]+"</td><td>"+A[i+1]+"</td><td>"+(i+2)+"</td><td>"+mo[i+1]+"</td></tr>";
+document.getElementById("morse").innerHTML=t;
+})();
+</script>
+</body>
+</html>
