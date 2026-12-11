@@ -116,7 +116,7 @@ footer a:hover{color:var(--acc)}
 (function(){
 var btn=document.getElementById("theme"),root=document.documentElement;
 function cur(){return root.getAttribute("data-theme")==="dark"?"dark":"light"}
-function paint(){btn.textContent=cur()==="dark"?"☀️ Light mode":"🌙 Dark mode"}
+function paint(){btn.textContent=cur()==="dark"?"Light mode":"Dark mode"}
 btn.onclick=function(){var t=cur()==="dark"?"light":"dark";root.setAttribute("data-theme",t);try{localStorage.setItem("theme",t)}catch(e){}paint()};
 paint();
 })();
