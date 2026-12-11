@@ -169,7 +169,7 @@ document.getElementById("pp2").onclick=function(){pz=!pz;this.textContent=pz?"Sp
 
 var btn=document.getElementById("theme"),root=document.documentElement;
 function th(){return root.getAttribute("data-theme")==="dark"?"dark":"light"}
-function pt(){btn.textContent=th()==="dark"?"☀️ Light mode":"🌙 Dark mode"}
+function pt(){btn.textContent=th()==="dark"?"Light mode":"Dark mode"}
 btn.onclick=function(){var t=th()==="dark"?"light":"dark";root.setAttribute("data-theme",t);try{localStorage.setItem("theme",t)}catch(e){}pt()};
 pt();
 var u=document.getElementById("upd");
